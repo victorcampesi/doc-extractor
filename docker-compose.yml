@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: doc-extractor-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-docextractor}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+      POSTGRES_DB: ${POSTGRES_DB:-docextractor}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
