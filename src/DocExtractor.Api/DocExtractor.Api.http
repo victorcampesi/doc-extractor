@@ -1,0 +1,6 @@
+@DocExtractor.Api_HostAddress = http://localhost:5279
+
+GET {{DocExtractor.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
