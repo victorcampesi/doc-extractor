@@ -18,7 +18,25 @@ Digitar manualmente os dados de notas fiscais é lento e sujeito a erro. Este pr
 6. Documentos em revisão são corrigidos e aprovados pela API.
 7. Ao aprovar, um webhook é disparado.
 
-<!-- TODO: diagrama da arquitetura (Mermaid ou imagem em docs/) -->
+## Arquitetura
+
+Fluxo planejado do sistema:
+
+```mermaid
+flowchart LR
+    A[Cliente] -->|POST /documentos| B[API]
+    B --> C[(Arquivo em disco)]
+    B --> D[(PostgreSQL)]
+    B -->|enfileira| E[Job Hangfire]
+    E --> F[Extração de texto do PDF]
+    F --> G[LLM via IChatClient]
+    G --> H[Validadores]
+    H -->|válido| I[Aprovado]
+    H -->|inválido ou baixa confiança| J[EmRevisao]
+    E -->|erro técnico após retries| K[Falhou]
+    J -->|revisão humana| I
+    I --> L[Webhook]
+```
 
 ## Stack
 
@@ -43,19 +61,33 @@ eval/                           dataset e avaliação de acurácia
 
 ## Como rodar
 
-Pré-requisitos: .NET 10 SDK e Docker.
+Pré-requisitos: .NET 10 SDK, Docker e a ferramenta `dotnet-ef`:
+
+```bash
+dotnet tool install --global dotnet-ef --version "10.*"
+```
+
+Passo a passo:
 
 ```bash
 git clone https://github.com/victorcampesi/doc-extractor.git
 cd doc-extractor
 
-docker compose up -d
-cp src/DocExtractor.Api/appsettings.Development.example.json src/DocExtractor.Api/appsettings.Development.json
-# preencha a chave do provedor de LLM (ou use user-secrets)
+# 1. variáveis do banco: defina POSTGRES_PASSWORD
+cp .env.example .env
 
+# 2. configuração da API: use a mesma senha na connection string
+cp src/DocExtractor.Api/appsettings.Development.example.json src/DocExtractor.Api/appsettings.Development.json
+
+# 3. banco de dados
+docker compose up -d
 dotnet ef database update --project src/DocExtractor.Infrastructure --startup-project src/DocExtractor.Api
+
+# 4. API
 dotnet run --project src/DocExtractor.Api
 ```
+
+A API só precisa do container do PostgreSQL ativo (`docker ps` para conferir). Para parar sem perder dados use `docker compose stop`; `docker compose down -v` apaga o banco.
 
 ## Configuração do LLM
 
