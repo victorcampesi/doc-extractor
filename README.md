@@ -81,7 +81,7 @@ Dataset: TODO documentos fictícios em `eval/dataset`.
 ## Roadmap
 
 - [x] Estrutura da solução
-- [ ] PostgreSQL e EF Core
+- [x] PostgreSQL e EF Core
 - [ ] Upload de documentos
 - [ ] Extração com LLM
 - [ ] Validadores
