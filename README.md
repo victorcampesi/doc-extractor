@@ -89,6 +89,24 @@ dotnet run --project src/DocExtractor.Api
 
 A API só precisa do container do PostgreSQL ativo (`docker ps` para conferir). Para parar sem perder dados use `docker compose stop`; `docker compose down -v` apaga o banco.
 
+## Endpoints
+
+| Método | Rota | Descrição |
+|--------|------|-----------|
+| `GET` | `/health` | Verifica se a API está no ar |
+| `POST` | `/documentos` | Envia um PDF (`multipart/form-data`, campo `arquivo`, até 10 MB) e cria o documento com status `Recebido` |
+| `GET` | `/documentos/{id}` | Consulta um documento e seu status |
+
+Exemplo:
+
+```bash
+curl -F "arquivo=@nota.pdf" http://localhost:5279/documentos
+```
+
+A porta pode variar: veja a URL que aparece no terminal ao rodar a API.
+
+O upload valida extensão, tamanho e o conteúdo do arquivo (cabeçalho `%PDF-`), então um arquivo de outro formato renomeado para `.pdf` é rejeitado com `400`. Os PDFs ficam em `src/DocExtractor.Api/storage` por padrão (configurável em `Armazenamento:Diretorio`) e essa pasta não vai para o repositório.
+
 ## Configuração do LLM
 
 <!-- TODO: explicar como escolher Gemini ou Ollama e quais chaves definir -->
@@ -114,7 +132,7 @@ Dataset: TODO documentos fictícios em `eval/dataset`.
 
 - [x] Estrutura da solução
 - [x] PostgreSQL e EF Core
-- [ ] Upload de documentos
+- [x] Upload de documentos
 - [ ] Extração com LLM
 - [ ] Validadores
 - [ ] Fila de revisão
