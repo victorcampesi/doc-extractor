@@ -1,6 +1,8 @@
+using DocExtractor.Api.Jobs;
 using DocExtractor.Domain.Abstractions;
 using DocExtractor.Domain.Entities;
 using DocExtractor.Infrastructure.Persistence;
+using Hangfire;
 using Microsoft.EntityFrameworkCore;
 
 namespace DocExtractor.Api.Endpoints;
@@ -19,6 +21,7 @@ public static class DocumentosEndpoints
             IFormFile arquivo,
             AppDbContext db,
             IArmazenamentoArquivos armazenamento,
+            IBackgroundJobClient jobs,
             CancellationToken ct) =>
         {
             if (arquivo.Length == 0)
@@ -50,6 +53,8 @@ public static class DocumentosEndpoints
 
             db.Documentos.Add(documento);
             await db.SaveChangesAsync(ct);
+
+            jobs.Enqueue<ProcessarDocumentoJob>(j => j.ExecutarAsync(documento.Id, CancellationToken.None));
 
             return Results.Created($"/documentos/{documento.Id}", ParaResponse(documento));
         })
