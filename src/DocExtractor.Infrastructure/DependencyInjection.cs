@@ -1,4 +1,5 @@
 using DocExtractor.Domain.Abstractions;
+using DocExtractor.Infrastructure.Pdf;
 using DocExtractor.Infrastructure.Persistence;
 using DocExtractor.Infrastructure.Storage;
 using Microsoft.EntityFrameworkCore;
@@ -13,6 +14,7 @@ public static class DependencyInjection
     {
         services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
         services.AddSingleton<IArmazenamentoArquivos>(new ArmazenamentoArquivosEmDisco(diretorioArquivos));
+        services.AddSingleton<IExtratorTextoPdf, ExtratorTextoPdf>();
         return services;
     }
 }

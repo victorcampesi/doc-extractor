@@ -16,4 +16,10 @@ public class ArmazenamentoArquivosEmDisco(string diretorio) : IArmazenamentoArqu
 
         return nome;
     }
+
+    public Stream Abrir(string caminho)
+    {
+        var nome = Path.GetFileName(caminho);
+        return File.OpenRead(Path.Combine(diretorio, nome));
+    }
 }
